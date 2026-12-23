@@ -1,0 +1,18 @@
+{
+  "id": "com.webosflux.xuptertv.fidelity",
+  "version": "2.2.2",
+  "vendor": "webosflux",
+  "type": "web",
+  "main": "index.html",
+  "title": "Kinox",
+  "icon": "images/icon.png",
+  "largeIcon": "images/icon-large.png",
+  "resolution": "1920x1080",
+  "bgColor": "#000000",
+  "bgImage": "",
+  "spinnerOnLaunch": false,
+  "uiRevision": 2,
+  "disableBackHistoryAPI": true,
+  "requiredACG": [],
+  "requiredPermissions": []
+}
