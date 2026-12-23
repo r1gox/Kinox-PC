@@ -1,0 +1,10 @@
+{
+  "id": "com.webosflux.xuptertv.fidelity.service",
+  "description": "Kinox portal catalog and playback resolver",
+  "services": [
+    {
+      "name": "com.webosflux.xuptertv.fidelity.service",
+      "description": "Magis portal client (anonymous session), catalog, search, detail and VOD resolve"
+    }
+  ]
+}
