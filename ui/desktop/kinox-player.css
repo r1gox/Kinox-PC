@@ -1,0 +1,169 @@
+/* Kinox — interfaz del reproductor (solo aspecto; no cambia ninguna función).
+   Toma el diseño del player de Kinox: tarjetas de cristal violeta, barra de
+   progreso degradada, botones redondeados, panel de episodios con tarjetas.
+   Se carga DESPUÉS de modern.css; las tallas se mantienen (la UI se escala),
+   solo cambian colores, formas y fondos. */
+
+body.desktop {
+  --kx-a: #a66bff;
+  --kx-a2: #7c4dff;
+  --kx-hi: #c9a7ff;
+  --kx-pink: #ff5fa2;
+  --kx-line: rgba(166, 107, 255, .24);
+  --kx-glass: rgba(255, 255, 255, .06);
+  --kx-card: linear-gradient(165deg, rgba(24, 18, 40, .95), rgba(8, 6, 14, .98));
+}
+
+@keyframes kxdot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ============ Barra de reproducción (tarjeta de cristal) ============ */
+.desktop #screen-player .player-vod-infobar {
+  background: linear-gradient(to top, rgba(8, 6, 14, .92) 0%, rgba(8, 6, 14, .5) 52%, rgba(8, 6, 14, 0) 100%);
+}
+.desktop #screen-player .vod-infobar-content.is-modern {
+  padding: 20px 34px 14px;
+  border: 1px solid var(--kx-line);
+  border-radius: 30px;
+  background: var(--kx-card);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 90px rgba(166, 107, 255, .10);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+/* Título con el punto pulsante de «Reproduciendo» */
+.desktop #screen-player .is-modern .vod-infobar-title { font-weight: 800; letter-spacing: .2px; }
+.desktop #screen-player .is-modern .vod-infobar-title::before {
+  content: ""; display: inline-block; width: .28em; height: .28em; margin-right: .5em;
+  border-radius: 50%; background: var(--kx-a); vertical-align: middle; transform: translateY(-.06em);
+  animation: kxdot 1.8s ease-in-out infinite;
+}
+.desktop #screen-player .is-modern .vod-infobar-title:empty::before { display: none; }
+
+/* Progreso: degradado violeta (el aro de foco también en violeta) */
+.desktop #screen-player #vod-seekbar.is-focused { outline-color: var(--kx-hi); }
+.desktop #screen-player .is-modern #vod-seekbar.is-focused::before { box-shadow: 0 0 0 2px rgba(201, 167, 255, .8), 0 0 16px rgba(166, 107, 255, .35); }
+.desktop #screen-player #vod-seekbar.is-scrubbing { box-shadow: 0 0 0 3px rgba(166, 107, 255, .75), 0 0 18px rgba(166, 107, 255, .45); }
+.desktop #screen-player .is-modern .vod-seekbar { background: rgba(255, 255, 255, .12); }
+.desktop #screen-player .is-modern .vod-seek-buffered { background: rgba(166, 107, 255, .30); }
+.desktop #screen-player .is-modern .vod-seek-progress {
+  background: linear-gradient(90deg, var(--kx-a2), #c084fc);
+  box-shadow: 0 0 14px rgba(166, 107, 255, .55);
+}
+.desktop #screen-player .is-modern .vod-seek-thumb {
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(166, 107, 255, .55), 0 2px 10px rgba(0, 0, 0, .6);
+}
+.desktop #screen-player .vod-seek-hover,
+.desktop .vod-seek-hover {
+  background: rgba(24, 18, 40, .96); border: 1px solid var(--kx-line); color: #fff; font-weight: 700;
+}
+
+/* Tiempos */
+.desktop #screen-player .is-modern .vod-time-total { color: #cdbfe6; }
+.desktop #screen-player .vc-sep, .desktop #screen-player .vc-end { color: #9a8fb0; }
+.desktop #screen-player .vc-speed { background: rgba(166, 107, 255, .22); color: #e0cdff; border: 1px solid var(--kx-line); }
+
+/* Botones: cápsulas redondeadas (como .kx-act de Kinox) */
+.desktop #screen-player .vod-infobar-tips .vod-tip.vc-btn {
+  border: 1px solid rgba(166, 107, 255, .20);
+  border-radius: 999px;
+  background: var(--kx-glass);
+  color: #f4f0fa;
+  transition: background .15s ease, border-color .15s ease, transform .1s ease, box-shadow .15s ease;
+}
+.desktop #screen-player .vod-infobar-tips .vod-tip.vc-btn:hover {
+  background: rgba(166, 107, 255, .22); border-color: rgba(166, 107, 255, .55);
+}
+.desktop #screen-player .vod-infobar-tips .vod-tip.vc-btn.is-focused,
+.desktop #screen-player .vc-btn.is-focused { outline: 2px solid var(--kx-hi); outline-offset: 2px; }
+.desktop #screen-player .vod-infobar-tips .vod-tip.vc-btn.is-on { color: var(--kx-hi); background: rgba(166, 107, 255, .20); border-color: rgba(166, 107, 255, .55); }
+.desktop #screen-player .vod-infobar-tips .vod-tip.vc-play {
+  background: linear-gradient(135deg, var(--kx-a), #7a45e6);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 8px 28px rgba(122, 69, 230, .55);
+}
+.desktop #screen-player .vod-infobar-tips .vod-tip.vc-play:hover {
+  background: linear-gradient(135deg, #b98aff, #8a58f0); color: #fff; border-color: transparent;
+}
+.desktop #screen-player .vc-volume .vc-btn { background: var(--kx-glass); border: 1px solid rgba(166, 107, 255, .20); border-radius: 999px; }
+.desktop #screen-player .vc-volume .vc-btn:hover { background: rgba(166, 107, 255, .22); border-color: rgba(166, 107, 255, .55); }
+.desktop #screen-player .vc-vol-fill { background: linear-gradient(90deg, var(--kx-a2), #c084fc); }
+.desktop #screen-player .vc-vol-knob { background: #fff; box-shadow: 0 0 0 3px rgba(166, 107, 255, .5), 0 1px 6px rgba(0, 0, 0, .6); }
+.desktop #screen-player .vc-vol-track::before { background: rgba(255, 255, 255, .14); }
+.desktop #screen-player .vc-volume.is-dock-vol { background: rgba(24, 18, 40, .7); border: 1px solid var(--kx-line); }
+.desktop #screen-player .vc-volume.is-dock-vol .vc-vol-fill { background: linear-gradient(90deg, var(--kx-a2), #c084fc); }
+
+/* Tarjeta «siguiente episodio» */
+.desktop .next-ep-card {
+  background: var(--kx-card);
+  border: 1px solid var(--kx-line);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 60px rgba(166, 107, 255, .10);
+}
+
+/* ============ Panel de episodios (tarjetas, como la barra lateral de Kinox) ============ */
+.desktop #screen-player .player-episodes {
+  background: var(--kx-card);
+  border-top: 1px solid var(--kx-line);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, .5), 0 0 90px rgba(166, 107, 255, .08);
+}
+.desktop #screen-player .pe-title { font-weight: 800; }
+.desktop #screen-player .pe-sub { margin-bottom: 6px; color: var(--kx-hi); text-transform: uppercase; letter-spacing: .14em; font-weight: 700; }
+.desktop #screen-player .pe-col-label { color: var(--kx-a); text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
+.desktop #screen-player .pe-seasons-col { border-right-color: var(--kx-line); }
+
+.desktop #screen-player .pe-season {
+  border: 1px solid rgba(166, 107, 255, .20); border-radius: 999px; background: var(--kx-glass); color: #e6dcf5;
+}
+.desktop #screen-player .pe-season:hover { background: rgba(166, 107, 255, .18); }
+.desktop #screen-player .pe-season.is-selected { background: rgba(166, 107, 255, .26); border-color: var(--kx-a); color: #fff; }
+.desktop #screen-player .pe-season.is-focused { background: rgba(166, 107, 255, .26); border-color: var(--kx-hi); box-shadow: 0 0 0 2px rgba(166, 107, 255, .35); }
+
+.desktop #screen-player .pe-ep {
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-left: 3px solid rgba(255, 255, 255, .08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .04);
+}
+.desktop #screen-player .pe-ep:hover { background: rgba(166, 107, 255, .12); border-color: rgba(166, 107, 255, .35); }
+.desktop #screen-player .pe-ep.is-focused { background: rgba(166, 107, 255, .16); border-color: var(--kx-hi); border-left-color: var(--kx-hi); }
+.desktop #screen-player .pe-ep.is-current {
+  border-color: rgba(166, 107, 255, .65); border-left-color: var(--kx-a);
+  background: linear-gradient(90deg, rgba(166, 107, 255, .24), rgba(166, 107, 255, .05));
+}
+.desktop #screen-player .pe-ep.is-current .pe-num { color: var(--kx-hi); }
+.desktop #screen-player .pe-ep .pe-meta { color: #a79ebd; }
+/* Insignia «Viendo» (el texto original se reemplaza por CSS) */
+.desktop #screen-player .pe-ep .pe-badge {
+  background: linear-gradient(135deg, var(--kx-a), #7a45e6); color: #fff; border-radius: 999px;
+  font-size: 0; letter-spacing: 0; padding: 5px 14px;
+}
+.desktop #screen-player .pe-ep .pe-badge::after { content: "Viendo"; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+.desktop #screen-player .pe-episodes.scrollable::-webkit-scrollbar-thumb { background: rgba(166, 107, 255, .35); }
+.desktop #screen-player .pe-seasons.scrollable { scrollbar-color: rgba(166, 107, 255, .4) transparent; }
+
+/* ============ Ajustes del player (chips violeta, como .kx-chip) ============ */
+.desktop #screen-player .psv-scroll {
+  background: var(--kx-card);
+  border-top: 1px solid var(--kx-line);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, .5), 0 0 90px rgba(166, 107, 255, .08);
+}
+.desktop #screen-player .psv-title { color: var(--kx-a); text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
+.desktop #screen-player .psv-row.is-row-focused .psv-title { color: #e4d4ff; }
+.desktop #screen-player .psv-btn,
+.desktop #screen-player #psv-btn-p2 {
+  border: 1px solid rgba(166, 107, 255, .22); border-radius: 999px; background: var(--kx-glass); color: #f4f0fa;
+}
+.desktop #screen-player .psv-btn:hover { background: rgba(166, 107, 255, .20); border-color: rgba(166, 107, 255, .5); }
+.desktop #screen-player .psv-btn.is-focused { background: rgba(166, 107, 255, .24); outline: 2px solid var(--kx-hi); outline-offset: 2px; }
+.desktop #screen-player .psv-btn.is-selected,
+.desktop #screen-player .psv-btn.is-current,
+.desktop #screen-player #psv-btn-p1.is-selected {
+  background: rgba(166, 107, 255, .28); border-color: var(--kx-a); color: #fff;
+}
+.desktop #screen-player .psv-check { background: linear-gradient(135deg, var(--kx-a), #7a45e6); color: #fff; }
+
+.desktop #screen-player .psv-ep-btn { border: 1px solid rgba(166, 107, 255, .20); border-radius: 14px; background: var(--kx-glass); }
+.desktop #screen-player .psv-ep-btn:hover { background: rgba(166, 107, 255, .20); }
+.desktop #screen-player .psv-ep-btn.is-current { background: linear-gradient(135deg, var(--kx-a), #7a45e6); color: #fff; border-color: transparent; }
+.desktop #screen-player .psv-ep-btn.is-focused:not(.is-current) { background: rgba(166, 107, 255, .26); color: #fff; outline: 2px solid var(--kx-hi); outline-offset: 2px; }
+.desktop #screen-player .psv-range-btn.is-selected { background: rgba(166, 107, 255, .24); color: #fff; }
+.desktop #screen-player .psv-range-btn:hover { background: rgba(166, 107, 255, .16); }
