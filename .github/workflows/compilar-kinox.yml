@@ -1,0 +1,55 @@
+name: Compilar Kinox para Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar herramientas multimedia
+        shell: pwsh
+        run: |
+          $required = @("ffmpeg.exe", "ffprobe.exe", "yt-dlp.exe")
+          $missing = @()
+          foreach ($name in $required) {
+            if (!(Test-Path "bin/$name")) { $missing += $name }
+          }
+          if ($missing.Count -gt 0) {
+            Write-Host "AVISO: faltan herramientas en bin/: $($missing -join ', ')"
+            Write-Host "Los EXE se compilarán, pero las funciones que dependan de esos ejecutables podrían no funcionar."
+          } else {
+            Write-Host "Herramientas multimedia encontradas."
+          }
+
+      - name: Compilar Portable e instalador
+        run: npm run dist
+
+      - name: Publicar EXE como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kinox-Windows-x64
+          path: |
+            dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
