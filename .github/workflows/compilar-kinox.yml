@@ -14,6 +14,7 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
+
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -24,32 +25,90 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Instalar dependencias
+      - name: Instalar dependencias del proyecto
         run: npm ci
 
-      - name: Comprobar herramientas multimedia
+      - name: Descargar FFmpeg, FFprobe y yt-dlp
         shell: pwsh
         run: |
-          $required = @("ffmpeg.exe", "ffprobe.exe", "yt-dlp.exe")
-          $missing = @()
-          foreach ($name in $required) {
-            if (!(Test-Path "bin/$name")) { $missing += $name }
+          New-Item -ItemType Directory -Force -Path "bin" | Out-Null
+
+          # FFmpeg y FFprobe desde una compilación Windows estática.
+          $ffmpegZip = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip"
+          $ffmpegUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+          Invoke-WebRequest -Uri $ffmpegUrl -OutFile $ffmpegZip
+
+          $extractDir = Join-Path $env:RUNNER_TEMP "ffmpeg-extracted"
+          Expand-Archive -Path $ffmpegZip -DestinationPath $extractDir -Force
+
+          $ffmpeg = Get-ChildItem -Path $extractDir -Filter "ffmpeg.exe" -Recurse |
+            Select-Object -First 1
+          $ffprobe = Get-ChildItem -Path $extractDir -Filter "ffprobe.exe" -Recurse |
+            Select-Object -First 1
+
+          if (!$ffmpeg -or !$ffprobe) {
+            throw "No se encontraron ffmpeg.exe y ffprobe.exe en el paquete descargado."
           }
-          if ($missing.Count -gt 0) {
-            Write-Host "AVISO: faltan herramientas en bin/: $($missing -join ', ')"
-            Write-Host "Los EXE se compilarán, pero las funciones que dependan de esos ejecutables podrían no funcionar."
-          } else {
-            Write-Host "Herramientas multimedia encontradas."
-          }
+
+          Copy-Item $ffmpeg.FullName "bin/ffmpeg.exe" -Force
+          Copy-Item $ffprobe.FullName "bin/ffprobe.exe" -Force
+
+          # yt-dlp desde el repositorio oficial.
+          Invoke-WebRequest `
+            -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" `
+            -OutFile "bin/yt-dlp.exe"
+
+          Get-ChildItem "bin" | Format-Table Name, Length
+
+      - name: Preparar configuración de empaquetado sin cambiar el repositorio
+        shell: pwsh
+        run: |
+          @'
+          const fs = require("fs");
+          const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+
+          p.scripts = p.scripts || {};
+          p.scripts.dist = "electron-builder --win portable nsis --x64";
+
+          p.build = p.build || {};
+          p.build.files = Array.isArray(p.build.files) ? p.build.files : ["**/*"];
+          if (!p.build.files.includes("bin/**")) p.build.files.push("bin/**");
+
+          p.build.win = p.build.win || {};
+          p.build.win.target = [
+            { target: "portable", arch: ["x64"] },
+            { target: "nsis", arch: ["x64"] }
+          ];
+
+          p.build.portable = {
+            ...(p.build.portable || {}),
+            artifactName: "Kinox_${version}_Portable.${ext}"
+          };
+
+          p.build.nsis = {
+            ...(p.build.nsis || {}),
+            artifactName: "Kinox_${version}_Setup.${ext}",
+            oneClick: false,
+            perMachine: false,
+            allowToChangeInstallationDirectory: true,
+            createDesktopShortcut: true,
+            createStartMenuShortcut: true,
+            shortcutName: "Kinox"
+          };
+
+          fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
+          '@ | Set-Content -Path "$env:RUNNER_TEMP\prepare-build.cjs" -Encoding UTF8
+          node "$env:RUNNER_TEMP\prepare-build.cjs"
 
       - name: Compilar Portable e instalador
         run: npm run dist
 
-      - name: Publicar EXE como Artifact
+      - name: Publicar los EXE
         uses: actions/upload-artifact@v4
         with:
           name: Kinox-Windows-x64
           path: |
-            dist/*.exe
+            dist/*Portable*.exe
+            dist/*Setup*.exe
           if-no-files-found: error
           retention-days: 30
