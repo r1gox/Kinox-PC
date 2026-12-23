@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<title>Kinox</title>
+<style>
+  :root { --bg:#0a0611; --card:#150e22; --line:rgba(166,107,255,.28); --accent:#a66bff; --accent2:#c19bff; --text:#fff; --muted:#a79ebd; --bad:#ff6b81; --ok:#5fe3a1; }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, rgba(110,60,220,.45), transparent 60%), var(--bg);
+    color: var(--text); font: 15px/1.45 "Sora", "Segoe UI", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 24px; user-select: none;
+  }
+  main { width: 100%; max-width: 400px; text-align: center; }
+  h1 { margin: 0 0 2px; font-size: 44px; font-weight: 800; letter-spacing: 2px; text-shadow: 0 0 28px rgba(166,107,255,.75); }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px 22px; }
+  .step { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent2); }
+  .tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 16px; background: #0d0818; border: 1px solid var(--line); border-radius: 12px; }
+  .tabs button { flex: 1; padding: 9px 6px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 14px/1 inherit; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: linear-gradient(135deg, var(--accent), #7a45e6); color: #fff; }
+  h2 { margin: 0 0 4px; font-size: 20px; }
+  .lead { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+  .fld { text-align: left; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  label .opt { opacity: .7; }
+  .box { position: relative; }
+  input {
+    width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: #0d0818; color: var(--text); font: 500 15px/1.2 inherit; outline: none; user-select: text;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(166,107,255,.25); }
+  input.pw { padding-right: 70px; }
+  .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 6px 9px; border: 0; background: transparent; color: var(--accent2); font: 600 12px/1 inherit; cursor: pointer; }
+  input#clave { font: 600 18px/1 ui-monospace, Consolas, monospace; letter-spacing: 1.5px; text-align: center; text-transform: uppercase; }
+  .meter { display: flex; gap: 4px; margin: -4px 0 4px; }
+  .meter i { flex: 1; height: 4px; border-radius: 2px; background: #2a1f3d; }
+  .meter[data-l="1"] i:nth-child(-n+1) { background: var(--bad); }
+  .meter[data-l="2"] i:nth-child(-n+2) { background: #ffb44d; }
+  .meter[data-l="3"] i:nth-child(-n+3) { background: #c8e36a; }
+  .meter[data-l="4"] i { background: var(--ok); }
+  .pwtxt { min-height: 18px; margin: 0 0 6px; text-align: left; font-size: 12px; color: var(--muted); }
+  .g-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; color: #1f1f1f; font: 600 15px/1 inherit; cursor: pointer; }
+  .g-btn:disabled { opacity: .7; cursor: default; }
+  .g-btn.cancel { background: transparent; color: var(--accent2); }
+  .g-btn svg { width: 20px; height: 20px; flex: none; }
+  .or { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; color: var(--muted); font-size: 12px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .go {
+    width: 100%; margin-top: 6px; padding: 13px; border: 0; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), #7a45e6); color: #fff; font: 700 16px/1 inherit;
+  }
+  .go:disabled { opacity: .6; cursor: default; }
+  #msg { min-height: 22px; margin-top: 12px; font-size: 14px; color: var(--bad); }
+  #msg.info { color: var(--accent2); }
+  #msg.ok { color: var(--ok); }
+  .links { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+  .links a { color: var(--accent2); cursor: pointer; text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  .equipo { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .equipo code { display: inline-block; margin: 6px 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #0d0818;
+    border: 1px solid var(--line); color: var(--text); font: 600 15px/1 ui-monospace, Consolas, monospace; letter-spacing: 1px; user-select: text; }
+  .equipo button { margin-top: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--accent2); cursor: pointer; font: inherit; font-size: 13px; }
+  .credit { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .credit b { color: var(--accent2); font-weight: 700; user-select: text; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>KINOX</h1>
+  <p class="sub" id="sub"></p>
+  <div class="card">
+    <p class="step" id="paso"></p>
+    <div class="tabs" role="tablist" id="tabs" hidden>
+      <button type="button" role="tab" data-modo="login" id="tabLogin"></button>
+      <button type="button" role="tab" data-modo="registro" id="tabRegistro"></button>
+    </div>
+
+    <!-- Iniciar sesión / Crear cuenta / Recuperar contraseña -->
+    <section id="pCuenta" hidden>
+      <h2 id="titulo"></h2>
+      <p class="lead" id="lead"></p>
+      <div id="gBox">
+        <button type="button" class="g-btn" id="gBtn">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <span id="gTxt"></span></button>
+        <p class="or" id="gOr"></p>
+      </div>
+      <div class="fld" id="fNombre"><label for="nombre" id="lNombre"></label>
+        <input id="nombre" type="text" maxlength="16" autocomplete="nickname" spellcheck="false"></div>
+      <div class="fld"><label for="email" id="lEmail"></label>
+        <input id="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nombre@correo.com"></div>
+      <div class="fld" id="fPass"><label for="pass" id="lPass"></label>
+        <div class="box"><input id="pass" class="pw" type="password" autocomplete="current-password" maxlength="72">
+          <button type="button" class="eye" id="ojo"></button></div></div>
+      <div class="meter" id="meter" data-l="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="pwtxt" id="pwtxt" aria-live="polite"></p>
+      <button class="go" id="enviar" type="button"></button>
+      <p class="links" id="enlaces"></p>
+    </section>
+
+    <!-- Clave de acceso (sistema anterior) -->
+    <section id="pClave">
+      <h2 id="tClave"></h2>
+      <p class="lead" id="lClave"></p>
+      <div class="fld"><label for="clave" id="lblClave"></label>
+        <input id="clave" type="text" maxlength="24" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
+      <button class="go" id="entrar" type="button"></button>
+      <div class="equipo">
+        <span id="tEquipo"></span><br>
+        <code id="equipo">…</code><button id="copiar" type="button"></button>
+      </div>
+    </section>
+
+    <div id="msg" role="alert"></div>
+  </div>
+  <p class="credit" id="credito"></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var post = function (ruta, datos) {
+    return fetch(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) }).then(function (r) { return r.json(); });
+  };
+  /* En Electron lo da el preload; en el navegador se usa el servidor local. */
+  var api = window.kinoxAcceso || {
+    info: function () { return fetch('/__acceso/info').then(function (r) { return r.json(); }); },
+    validar: function (k) { return post('/__acceso/validar', { clave: k }); },
+    registro: function (d) { return post('/__acceso/registro', d); },
+    login: function (d) { return post('/__acceso/login', d); },
+    recuperar: function (d) { return post('/__acceso/recuperar', d); },
+    google: function () {
+      return post('/__acceso/google', {}).then(function (r) {
+        if (r && r.ok && r.url) { location.href = r.url; return new Promise(function () {}); }   /* se va a Google y vuelve a esta página */
+        return r;
+      });
+    },
+    googleCancelar: function () { return Promise.resolve(true); },
+    copiar: function (t) { return navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(); },
+    listo: function () { location.href = '/'; }
+  };
+
+  /* ---------- textos (español / inglés) ---------- */
+  var EN = /^en/i.test(navigator.language || '');
+  var T = EN ? {
+    paso1: 'Step 1 of 2 · Access key', paso2: 'Step 2 of 2 · Your account',
+    sub1: 'Enter your access key', sub2: 'Sign in or create your user', claveOk: 'Key accepted. Now sign in or create your user.',
+    tLogin: 'Sign in', tRegistro: 'Create account',
+    hLogin: 'Welcome back', lLogin: 'Sign in with your account to use Kinox.',
+    hRegistro: 'Create your account', lRegistro: "It's free and takes less than a minute.",
+    hRecover: 'Recover your password', lRecover: "Type your account email and we'll send you a link to choose a new one.",
+    google: 'Continue with Google', gOr: 'or with your email', gAbriendo: 'Finish signing in in your browser…', gCancelar: 'Cancel',
+    nombre: 'Name', opc: '(optional)', email: 'Email', pass: 'Password', passNueva: 'Password (at least 8 characters)',
+    cLogin: 'Sign in', cRegistro: 'Create account', cRecover: 'Send link', espera: 'One moment…',
+    olvido: 'Forgot your password?', tengoCuenta: 'Already have an account?', iniciar: 'Sign in',
+    clave: 'I have an access key', volverRegistro: '← Back to sign in', volver: '← Back to sign in',
+    mostrar: 'Show', ocultar: 'Hide',
+    tClave: 'Access key', lClave: 'Enter the key you were given.', lblClave: 'Key', entrar: 'Enter',
+    tEquipo: 'ID of this device (if your key is for one device, send it to whoever gave it to you):', copiar: 'Copy', copiado: 'Copied',
+    escribeClave: 'Type your key.', comprobando: 'Checking…', listo: 'Done!', errClave: 'Could not validate the key.',
+    emailMal: 'Type a valid email, for example name@mail.com.', passCorta: 'Use at least 8 characters.', escribePass: 'Type your password.',
+    confirmar: 'Account created. We sent you an email to confirm it; then sign in.',
+    enlaceEnviado: 'If the email exists, we sent you a link to change the password. Check spam too.',
+    error: 'Unexpected error. Please try again.',
+    fuerza: ['', 'Too short', 'Acceptable', 'Good', 'Strong'], muyComun: 'Too common', seg: 'Security: ',
+    soporte: 'Support'
+  } : {
+    paso1: 'Paso 1 de 2 · Clave de acceso', paso2: 'Paso 2 de 2 · Tu cuenta',
+    sub1: 'Introduce tu clave de acceso', sub2: 'Inicia sesión o crea tu usuario', claveOk: 'Clave aceptada. Ahora inicia sesión o crea tu usuario.',
+    tLogin: 'Iniciar sesión', tRegistro: 'Crear cuenta',
+    hLogin: 'Bienvenido de nuevo', lLogin: 'Entra con tu cuenta para usar Kinox.',
+    hRegistro: 'Crea tu cuenta', lRegistro: 'Es gratis y toma menos de un minuto.',
+    hRecover: 'Recupera tu contraseña', lRecover: 'Escribe el correo de tu cuenta y te enviamos un enlace para elegir una nueva.',
+    google: 'Continuar con Google', gOr: 'o con tu correo', gAbriendo: 'Termina el inicio de sesión en tu navegador…', gCancelar: 'Cancelar',
+    nombre: 'Nombre', opc: '(opcional)', email: 'Correo electrónico', pass: 'Contraseña', passNueva: 'Contraseña (mínimo 8 caracteres)',
+    cLogin: 'Iniciar sesión', cRegistro: 'Crear cuenta', cRecover: 'Enviar enlace', espera: 'Un momento…',
+    olvido: '¿Olvidaste tu contraseña?', tengoCuenta: '¿Ya tienes cuenta?', iniciar: 'Inicia sesión',
+    clave: 'Tengo una clave de acceso', volverRegistro: '← Volver a iniciar sesión', volver: '← Volver a iniciar sesión',
+    mostrar: 'Mostrar', ocultar: 'Ocultar',
+    tClave: 'Clave de acceso', lClave: 'Introduce la clave que te dieron.', lblClave: 'Clave', entrar: 'Entrar',
+    tEquipo: 'ID de este equipo (si tu clave es para un equipo concreto, envíala a quien te la da):', copiar: 'Copiar', copiado: 'Copiado',
+    escribeClave: 'Escribe tu clave.', comprobando: 'Comprobando…', listo: '¡Listo!', errClave: 'No se pudo validar la clave.',
+    emailMal: 'Escribe un correo válido, por ejemplo nombre@correo.com.', passCorta: 'Usa al menos 8 caracteres.', escribePass: 'Escribe tu contraseña.',
+    confirmar: 'Cuenta creada. Te enviamos un correo para confirmarla; después inicia sesión.',
+    enlaceEnviado: 'Si el correo existe, te enviamos un enlace para cambiar la contraseña. Revisa también spam.',
+    error: 'Error inesperado. Inténtalo de nuevo.',
+    fuerza: ['', 'Muy corta', 'Aceptable', 'Buena', 'Fuerte'], muyComun: 'Muy común', seg: 'Seguridad: ',
+    soporte: 'Soporte'
+  };
+  document.documentElement.lang = EN ? 'en' : 'es';
+
+  var modo = 'login';            /* login | registro | recover */
+  var msg = $('msg'), equipo = '', ocupado = false;
+  function mostrar(t, tipo) { msg.textContent = t || ''; msg.className = tipo || ''; }
+  function emailValido(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim()); }
+  function fuerza(pw) {
+    if (!pw) return { l: 0, t: '' };
+    if (pw.length < 8) return { l: 1, t: T.fuerza[1] };
+    if (/^(12345678|123456789|1234567890|password|contraseña|contrasena|qwertyui|qwerty123|11111111|abcdefgh|iloveyou)/i.test(pw)) return { l: 1, t: T.muyComun };
+    var p = (/[a-z]/.test(pw) && /[A-Z]/.test(pw) ? 1 : 0) + (/\d/.test(pw) ? 1 : 0) + (/[^A-Za-z0-9]/.test(pw) ? 1 : 0) + (pw.length >= 12 ? 1 : 0);
+    var l = p <= 1 ? 2 : p === 2 ? 3 : 4;
+    return { l: l, t: T.fuerza[l] };
+  }
+
+  /* ---------- pintar según el modo ---------- */
+  function pintar() {
+    var reg = modo === 'registro', rec = modo === 'recover';
+    $('tabs').hidden = rec || $('pCuenta').hidden;
+    $('tabLogin').setAttribute('aria-selected', String(modo === 'login'));
+    $('tabRegistro').setAttribute('aria-selected', String(reg));
+    $('titulo').textContent = reg ? T.hRegistro : rec ? T.hRecover : T.hLogin;
+    $('lead').textContent = reg ? T.lRegistro : rec ? T.lRecover : T.lLogin;
+    $('fNombre').hidden = !reg;
+    $('gBox').hidden = rec;
+    $('fPass').hidden = rec;
+    $('meter').hidden = !reg; $('pwtxt').hidden = !reg;
+    $('lPass').textContent = reg ? T.passNueva : T.pass;
+    $('pass').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+    $('enviar').textContent = reg ? T.cRegistro : rec ? T.cRecover : T.cLogin;
+    var h = '';
+    if (modo === 'login') h = '<a id="aOlvido">' + T.olvido + '</a>';
+    else if (reg) h = T.tengoCuenta + ' <a id="aLogin">' + T.iniciar + '</a>';
+    else h = '<a id="aLogin">' + T.volver + '</a>';
+    $('enlaces').innerHTML = h;
+    var a;
+    if ((a = $('aOlvido'))) a.onclick = function () { modo = 'recover'; mostrar(''); pintar(); };
+    if ((a = $('aLogin'))) a.onclick = function () { modo = 'login'; mostrar(''); pintar(); };
+    if (!$('pCuenta').hidden) $('email').focus();
+  }
+  $('tabLogin').onclick = function () { modo = 'login'; mostrar(''); pintar(); };
+  $('tabRegistro').onclick = function () { modo = 'registro'; mostrar(''); pintar(); };
+
+  $('ojo').onclick = function () {
+    var p = $('pass'), ver = p.type === 'password';
+    p.type = ver ? 'text' : 'password';
+    $('ojo').textContent = ver ? T.ocultar : T.mostrar;
+  };
+  $('pass').addEventListener('input', function () {
+    var f = fuerza($('pass').value);
+    $('meter').setAttribute('data-l', String(f.l));
+    $('pwtxt').textContent = f.t ? T.seg + f.t : '';
+  });
+  ['nombre', 'email', 'pass'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') enviarCuenta(); });
+  });
+  $('enviar').onclick = enviarCuenta;
+
+  function libre() { ocupado = false; $('enviar').disabled = false; pintarBoton(); }
+  function pintarBoton() { $('enviar').textContent = modo === 'registro' ? T.cRegistro : modo === 'recover' ? T.cRecover : T.cLogin; }
+
+  function enviarCuenta() {
+    if (ocupado) return;
+    var email = $('email').value.trim(), pass = $('pass').value, nombre = $('nombre').value.trim();
+    if (!emailValido(email)) { mostrar(T.emailMal); $('email').focus(); return; }
+    if (modo === 'login' && !pass) { mostrar(T.escribePass); $('pass').focus(); return; }
+    if (modo === 'registro' && pass.length < 8) { mostrar(T.passCorta); $('pass').focus(); return; }
+    ocupado = true; $('enviar').disabled = true; $('enviar').textContent = T.espera; mostrar('');
+    var p = modo === 'registro' ? api.registro({ nombre: nombre, email: email, password: pass })
+          : modo === 'recover' ? api.recuperar({ email: email })
+          : api.login({ email: email, password: pass });
+    Promise.resolve(p).then(function (r) {
+      if (r && r.ok) {
+        if (modo === 'recover') { libre(); mostrar(T.enlaceEnviado, 'info'); return; }
+        if (modo === 'registro' && r.confirmar) { modo = 'login'; $('pass').value = ''; pintar(); libre(); mostrar(T.confirmar, 'ok'); return; }
+        mostrar(T.listo, 'ok'); api.listo(); return;
+      }
+      libre(); mostrar((r && r.error) || T.error);
+    }).catch(function () { libre(); mostrar(T.error); });
+  }
+
+  /* ---------- Google ---------- */
+  var gBtn = $('gBtn'), esperandoG = false;
+  function pintarG() {
+    gBtn.classList.toggle('cancel', esperandoG);
+    $('gTxt').textContent = esperandoG ? T.gCancelar : T.google;
+  }
+  gBtn.onclick = function () {
+    if (esperandoG) { esperandoG = false; pintarG(); Promise.resolve(api.googleCancelar()); mostrar(''); return; }
+    if (ocupado) return;
+    esperandoG = true; pintarG(); mostrar(T.gAbriendo, 'info');
+    Promise.resolve(api.google()).then(function (r) {
+      if (!esperandoG) return;                 /* se canceló a mano */
+      esperandoG = false; pintarG();
+      if (r && r.ok) { mostrar(T.listo, 'ok'); api.listo(); return; }
+      mostrar((r && r.error) || T.error);
+    }).catch(function () { esperandoG = false; pintarG(); mostrar(T.error); });
+  };
+
+  /* ---------- clave de acceso ---------- */
+  var entrada = $('clave'), boton = $('entrar');
+  entrada.addEventListener('input', function () {
+    var v = entrada.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length > 12 && v.indexOf('KNX') === 0) v = v.slice(3);
+    v = v.slice(0, 12);
+    entrada.value = (v.match(/.{1,4}/g) || []).join('-');
+  });
+  entrada.addEventListener('keydown', function (e) { if (e.key === 'Enter') enviarClave(); });
+  boton.addEventListener('click', enviarClave);
+  function enviarClave() {
+    if (boton.disabled) return;
+    if (!entrada.value) { mostrar(T.escribeClave); return; }
+    boton.disabled = true; mostrar(T.comprobando, 'info');
+    Promise.resolve(api.validar(entrada.value)).then(function (r) {
+      if (r && r.ok) { mostrar(T.claveOk, 'ok'); Promise.resolve(api.info()).then(function (i) { irAPaso(i && i.paso); }); return; }
+      mostrar((r && r.error) || T.errClave);
+      boton.disabled = false; entrada.focus(); entrada.select();
+    }).catch(function () { mostrar(T.error); boton.disabled = false; });
+  }
+  $('copiar').addEventListener('click', function () {
+    Promise.resolve(api.copiar(equipo)).then(function () { $('copiar').textContent = T.copiado; setTimeout(function () { $('copiar').textContent = T.copiar; }, 1500); }).catch(function () {});
+  });
+
+  /* ---------- textos fijos y arranque ---------- */
+  $('tabLogin').textContent = T.tLogin; $('tabRegistro').textContent = T.tRegistro;
+  $('lNombre').innerHTML = T.nombre + ' <span class="opt">' + T.opc + '</span>';
+  $('gOr').textContent = T.gOr; pintarG();
+  $('lEmail').textContent = T.email; $('ojo').textContent = T.mostrar;
+  $('tClave').textContent = T.tClave; $('lClave').textContent = T.lClave; $('lblClave').textContent = T.lblClave;
+  boton.textContent = T.entrar; $('tEquipo').textContent = T.tEquipo; $('copiar').textContent = T.copiar;
+  $('credito').innerHTML = T.soporte + ': <b>@i_amr1x</b>';
+
+  /* Paso 1: clave de acceso (la reparte quien administra Kinox). Paso 2: iniciar sesión o crear usuario.
+     Así solo quien tiene clave puede crear una cuenta y entrar. */
+  function irAPaso(paso) {
+    if (paso === 'listo') { api.listo(); return; }
+    var cuenta = paso === 'cuenta';
+    $('pClave').hidden = cuenta; $('pCuenta').hidden = !cuenta;
+    $('paso').textContent = cuenta ? T.paso2 : T.paso1;
+    $('sub').textContent = cuenta ? T.sub2 : T.sub1;
+    if (cuenta) { modo = 'login'; pintar(); } else { $('tabs').hidden = true; entrada.focus(); }
+  }
+  irAPaso('clave');
+  var gerr = new URLSearchParams(location.search).get('gerr');
+  if (gerr) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignorar */ } }
+
+  Promise.resolve(api.info()).then(function (i) {
+    equipo = (i && i.deviceId) || '';
+    $('equipo').textContent = equipo || '—';
+    if (i && i.mensaje) mostrar(i.mensaje);
+    if (i && i.paso && i.paso !== 'clave') { irAPaso(i.paso); if (i.mensaje) mostrar(i.mensaje); }
+    if (gerr) mostrar(gerr);
+  });
+})();
+</script>
+</body>
+</html>
