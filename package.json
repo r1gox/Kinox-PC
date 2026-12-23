@@ -19,7 +19,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable --x64"
+    "dist": "electron-builder --win portable nsis --x64"
   },
   "devDependencies": {
     "electron": "45.2.1",
@@ -38,12 +38,19 @@
       "service/**",
       "ui/**",
       "licenses/**",
-      "node_modules/hls.js/**"
+      "node_modules/hls.js/**",
+      "bin/**"
     ],
     "win": {
       "target": [
         {
           "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
           "arch": [
             "x64"
           ]
@@ -53,6 +60,15 @@
     },
     "portable": {
       "artifactName": "Kinox_${version}_Portable.${ext}"
+    },
+    "nsis": {
+      "artifactName": "Kinox_${version}_Setup.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kinox"
     }
   }
 }
