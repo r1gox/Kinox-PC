@@ -59,7 +59,7 @@ jobs:
           const fs = require("fs");
           const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
 
-          p.version = "0.2.1";
+          p.version = "0.2.2";
           p.scripts = p.scripts || {};
           p.scripts.dist = "electron-builder --win portable nsis --x64";
 
@@ -104,8 +104,8 @@ jobs:
         shell: pwsh
         run: |
           $files = @(
-            "dist/Kinox_0.2.1_Portable.exe",
-            "dist/Kinox_0.2.1_Setup.exe"
+            "dist/Kinox_0.2.2_Portable.exe",
+            "dist/Kinox_0.2.2_Setup.exe"
           )
 
           foreach ($file in $files) {
@@ -118,20 +118,20 @@ jobs:
       - name: Publicar EXE en GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.1
-          name: Kinox 0.2.1
+          tag_name: v0.2.2
+          name: Kinox 0.2.2
           generate_release_notes: true
           make_latest: true
           files: |
-            dist/Kinox_0.2.1_Portable.exe
-            dist/Kinox_0.2.1_Setup.exe
+            dist/Kinox_0.2.2_Portable.exe
+            dist/Kinox_0.2.2_Setup.exe
 
       - name: Guardar también como Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Kinox-Windows-x64-0.2.1
+          name: Kinox-Windows-x64-0.2.2
           path: |
-            dist/Kinox_0.2.1_Portable.exe
-            dist/Kinox_0.2.1_Setup.exe
+            dist/Kinox_0.2.2_Portable.exe
+            dist/Kinox_0.2.2_Setup.exe
           if-no-files-found: error
           retention-days: 30
