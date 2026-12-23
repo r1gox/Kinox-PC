@@ -1,42 +1,53 @@
 # Kinox
 
-Aplicación de escritorio (Electron) con acceso por clave.
+**Kinox** es una aplicación multimedia de escritorio diseñada para reunir el entretenimiento en un solo lugar, con una interfaz moderna y una experiencia de reproducción sencilla.
 
-## Ejecutar
-    npm install
-    npm start          # probar
-    npm run dist       # genera dist/Kinox_0.2.0_Portable.exe
+Su objetivo es ofrecer un espacio desde el que explorar y reproducir contenido multimedia, con secciones organizadas para **películas, series y anime**, además de las funciones de reproducción y compatibilidad que forman parte del proyecto.
 
-Modo navegador (sin Electron, Node 22.12+): `Iniciar-Web.bat` o `node web/servidor.cjs` → http://127.0.0.1:8790
+Kinox integra servicios y herramientas de soporte para procesar y reproducir distintos formatos de vídeo. La disponibilidad de títulos y enlaces depende de los servicios y fuentes configurados; Kinox no aloja ni garantiza la disponibilidad de contenido de terceros.
 
-`bin/` debe contener `ffmpeg.exe`, `ffprobe.exe` y `yt-dlp.exe` (no vienen incluidos).
+## Características
 
-## Interfaz del player
-El aspecto del reproductor (barra de control, panel de episodios y ajustes) está en `ui/desktop/kinox-player.css`, con el diseño de Kinox. Es solo estilo: para quitarlo borra la línea `kinox-player.css` de `ui/index.html`.
+- **Catálogo organizado:** navegación por películas, series y anime.
+- **Reproducción multimedia:** compatibilidad con distintos tipos de enlaces y formatos, según la fuente.
+- **Experiencia de escritorio:** aplicación basada en Electron para Windows.
+- **Herramientas de reproducción:** integración con FFmpeg, FFprobe y yt-dlp para funciones que las requieren.
+- **Interfaz enfocada en el contenido:** diseño oscuro y controles pensados para facilitar la navegación y reproducción.
+- **Proyecto en evolución:** mejoras continuas de compatibilidad, rendimiento y experiencia de uso.
 
-## Clave de acceso
-Al abrir la app pide una clave (`XXXX-XXXX-XXXX`) y la guarda en la carpeta de datos (`kinox-acceso.json`).
-La clave se vuelve a comprobar al arrancar **y cada minuto mientras la app está abierta**: si la eliminas (o vence, o la liberas), la app de escritorio se cierra en ≤1 min y el modo navegador vuelve a pedir clave en ≤1 min. Si el servidor no responde se tolera 30 min.
+## Capturas de pantalla
 
-**Modo Worker (recomendado, un solo uso real):** el primer equipo que usa una clave queda registrado y
-ningún otro puede usarla. Si alguien cambia de PC, `reset` la libera. Instalación en `worker/LEEME.md`
-(Cloudflare, gratis). Se activa poniendo la URL en `desktop/acceso-config.json`.
+> Las siguientes áreas quedan reservadas para añadir capturas de Kinox próximamente.
 
-**Modo GitHub (si `apiUrl` está vacío):** valida contra
-`https://raw.githubusercontent.com/r1gox/ConfigsTV/refs/heads/main/tokens.json`. No puede saber quién usó
-ya una clave: o la fijas a un equipo con `--device ID`, o sirve en cualquier equipo.
+### Pantalla principal
 
-Ambos guardan solo huellas (sha256), nunca las claves.
+<!-- Añadir aquí la captura de la pantalla principal -->
+<p align="center">
+  <img src="docs/screenshots/inicio.png" alt="Pantalla principal de Kinox" width="900" />
+</p>
 
-### Administrar claves (solo tú; no distribuyas `admin/` ni `worker/`)
+### Catálogo de películas y series
 
-    node admin/tokens.cjs add --note "Juan"            (también --count 5, --days 30, --device ID)
-    node admin/tokens.cjs list
-    node admin/tokens.cjs remove <id o clave>
-    node admin/tokens.cjs reset <id>                   (solo modo Worker)
+<!-- Añadir aquí una captura del catálogo -->
+<p align="center">
+  <img src="docs/screenshots/catalogo.png" alt="Catálogo de Kinox" width="900" />
+</p>
 
-Modo Worker: define `KINOX_ADMIN_URL` y `KINOX_ADMIN_TOKEN`. Modo GitHub: define `GITHUB_TOKEN`
-(fine-grained, *Contents: Read and write* solo sobre `r1gox/ConfigsTV`; GitHub tarda ~5 min en publicar).
+### Reproductor
+
+<!-- Añadir aquí una captura del reproductor -->
+<p align="center">
+  <img src="docs/screenshots/reproductor.png" alt="Reproductor de Kinox" width="900" />
+</p>
+
+## Estado del proyecto
+
+Kinox continúa en desarrollo. Algunas funciones pueden variar según la fuente de contenido, la conexión y la disponibilidad de los servicios externos.
+
+## Aviso
+
+Kinox es un proyecto de software. El usuario es responsable de utilizarlo conforme a las leyes aplicables y a los términos de los servicios y fuentes de contenido que decida configurar. Las marcas y servicios de terceros pertenecen a sus respectivos propietarios.
 
 ## Licencias
-El código base y las librerías de terceros conservan sus licencias y avisos: ver `LICENSE` y la carpeta `licenses/`.
+
+El código base y las dependencias de terceros conservan sus respectivas licencias y avisos. Consulta el archivo `LICENSE` y la carpeta `licenses/`.
