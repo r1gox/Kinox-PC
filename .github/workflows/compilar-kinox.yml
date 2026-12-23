@@ -1,3 +1,4 @@
+
 name: Compilar Kinox para Windows
 
 on:
@@ -33,34 +34,31 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path "bin" | Out-Null
 
-          # FFmpeg y FFprobe desde una compilación Windows estática.
           $ffmpegZip = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip"
           $ffmpegUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+
           Invoke-WebRequest -Uri $ffmpegUrl -OutFile $ffmpegZip
 
           $extractDir = Join-Path $env:RUNNER_TEMP "ffmpeg-extracted"
           Expand-Archive -Path $ffmpegZip -DestinationPath $extractDir -Force
 
-          $ffmpeg = Get-ChildItem -Path $extractDir -Filter "ffmpeg.exe" -Recurse |
-            Select-Object -First 1
-          $ffprobe = Get-ChildItem -Path $extractDir -Filter "ffprobe.exe" -Recurse |
-            Select-Object -First 1
+          $ffmpeg = Get-ChildItem -Path $extractDir -Filter "ffmpeg.exe" -Recurse | Select-Object -First 1
+          $ffprobe = Get-ChildItem -Path $extractDir -Filter "ffprobe.exe" -Recurse | Select-Object -First 1
 
           if (!$ffmpeg -or !$ffprobe) {
-            throw "No se encontraron ffmpeg.exe y ffprobe.exe en el paquete descargado."
+            throw "No se encontraron ffmpeg.exe y ffprobe.exe."
           }
 
           Copy-Item $ffmpeg.FullName "bin/ffmpeg.exe" -Force
           Copy-Item $ffprobe.FullName "bin/ffprobe.exe" -Force
 
-          # yt-dlp desde el repositorio oficial.
           Invoke-WebRequest `
             -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" `
             -OutFile "bin/yt-dlp.exe"
 
           Get-ChildItem "bin" | Format-Table Name, Length
 
-      - name: Preparar configuración de empaquetado sin cambiar el repositorio
+      - name: Preparar configuración de empaquetado
         shell: pwsh
         run: |
           @'
@@ -72,7 +70,10 @@ jobs:
 
           p.build = p.build || {};
           p.build.files = Array.isArray(p.build.files) ? p.build.files : ["**/*"];
-          if (!p.build.files.includes("bin/**")) p.build.files.push("bin/**");
+
+          if (!p.build.files.includes("bin/**")) {
+            p.build.files.push("bin/**");
+          }
 
           p.build.win = p.build.win || {};
           p.build.win.target = [
@@ -96,14 +97,18 @@ jobs:
             shortcutName: "Kinox"
           };
 
-          fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
+          fs.writeFileSync(
+            "package.json",
+            JSON.stringify(p, null, 2) + "\n"
+          );
           '@ | Set-Content -Path "$env:RUNNER_TEMP\prepare-build.cjs" -Encoding UTF8
+
           node "$env:RUNNER_TEMP\prepare-build.cjs"
 
       - name: Compilar Portable e instalador
-        run: npm run dist
+        run: npx electron-builder --win portable nsis --x64 --publish never
 
-      - name: Publicar los EXE
+      - name: Publicar los EXE como artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Kinox-Windows-x64
