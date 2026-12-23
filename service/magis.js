@@ -34,7 +34,7 @@ var timing = require('./timing');
 // NF 6.5.8: native initialization -> d5.a.j -> s7.a legacy decoder.
 // Both directions verified against a fresh device activation and catalog.
 // Clave 3DES validada contra la implementación XuperTV que funciona en Roku.
-var KEY_HEX = 'e7af1ed7de1ffddd7bd3fe37ebdffde9ef3fe1ae39edfeb8';
+var KEY_HEX = 'db5ddfdb869cff5e1beffe1cd37fdadb4f7fdfcdde69dd5b';
 var HOSTS = [
   'oujlkyh.ykdgmofwi.com',
   'ftmrmy.jdfey0cd.com',
@@ -48,15 +48,16 @@ var HOSTS = [
 ];
 var PORTAL_CODE = 'masnew';
 var APP_ID = 'com.android.msandroid';
-var APK_VERSION = '43404';
-var SPKG_VER = '2021-08-27 14:24:06_31_12_';
-var APK_VER_HEADER = '43404';
+var APK_VERSION = '49920';
+var SPKG_VER = '2024-12-06 10:43:45_33_13_';
+var APK_VER_HEADER = '49920';
 var USER_AGENT = 'okhttp/3.12.12';
 var CONTENT_TYPE = 'application/json;charset=utf-8';
 var SNTOKEN_SALT = 'ntFT65w6itH!lHCPw7D=@qnsFC5adD28';
+var CLIENT_META_SALT = '213f24ac-14b7-4c03-a209-383ead1b014f';
 var FIXED_MAC = '02:00:00:00:00:00';
-var FIXED_RESERVE1 = ''; // generado por dispositivo, como en el cliente Roku
-var FIXED_DRM_ID = ''; // generado por dispositivo, como en el cliente Roku
+var FIXED_RESERVE1 = '583442714b345572434a4d5769637461545a735936413d3d'; // generado por dispositivo, como en el cliente Roku
+var FIXED_DRM_ID = '0iSGEyv2EqiS/nqI/I3hqdu12irw5Q3/uqrWvRFx9bM='; // generado por dispositivo, como en el cliente Roku
 var UA_CDN = 'Ranger/4.9.4-17294ac0';
 var RANGER_COMMUNICATION_KEY = '6cf2589b-d21e-4fbf-8bf2-d346364b4a42';
 /* Identidades Ranger para SLB/CDN. El error Auth.InvalidParameter.App (401)
@@ -136,23 +137,21 @@ var ROOT_CATEGORY = {
 };
 
 var DEVICE_FIXED = {
-  loginType: '2', appLanguage: 'es', hardwareInfo: 'blueline',
-  model: 'Pixel 3', product: 'blueline', cpu: 'arm64-v8a',
-  B29: '', reserve1: '', deviceToken: '', drmId: '', sdkVer: 31
+  loginType: '2', appLanguage: 'en', hardwareInfo: 'ranchu',
+  model: 'sdk_gphone64_arm64', product: 'sdk_gphone64_arm64', cpu: 'arm64-v8a',
+  B29: '', reserve1: FIXED_RESERVE1, deviceToken: '', drmId: FIXED_DRM_ID, sdkVer: 33
 };
 var activeDeviceIds = null;
 function createDeviceIds() {
-  var drmRaw = crypto.randomBytes(32);
-  var reserveRaw = crypto.randomBytes(4).toString('base64');
-  return { drmId: drmRaw.toString('base64'), reserve1: bufFrom(reserveRaw, 'ascii').toString('hex') };
+  return { drmId: FIXED_DRM_ID, reserve1: FIXED_RESERVE1 };
 }
 
 var FINGERPRINT_FIXED = {
-  board: 'blueline', brand: 'google', cpuAbi: 'arm64-v8a', device: 'blueline',
-  diskInfo: '', display: 'SP1A.210812.016.C2',
-  fingerprint: 'google/blueline/blueline:12/SP1A.210812.016.C2/221114:user/release-keys',
-  hardware: 'blueline', host: '', manufacturer: 'Google', ramSize: '3,75 GB',
-  romSize: '119 GB', tags: 'release-keys', verId: 'SP1A.210812.016.C2'
+  board: 'goldfish_arm64', brand: 'google', cpuAbi: 'arm64-v8a', device: 'emu64a',
+  diskInfo: '8GB', display: 'sdk_gphone64_arm64',
+  fingerprint: 'google/sdk_gphone64_arm64/emu64a:14/UE1A.230829.036/11228894:user/release-keys',
+  hardware: 'ranchu', host: 'abfarm', manufacturer: 'Google', ramSize: '4GB',
+  romSize: '8GB', tags: 'release-keys', verId: ''
 };
 
 /* ------------------------------------------------------------------ crypto */
@@ -415,6 +414,15 @@ function deviceDict() {
   return d;
 }
 
+function randomUuidV4() {
+  var b = crypto.randomBytes(16), hex = [], idx;
+  b[6] = (b[6] & 15) | 64;
+  b[8] = (b[8] & 63) | 128;
+  for (idx = 0; idx < 16; idx++) { hex.push((b[idx] < 16 ? '0' : '') + b[idx].toString(16)); }
+  return hex.slice(0, 4).join('') + '-' + hex.slice(4, 6).join('') + '-' +
+    hex.slice(6, 8).join('') + '-' + hex.slice(8, 10).join('') + '-' + hex.slice(10, 16).join('');
+}
+
 function post(path, body, done) {
   var origDone = done;
   var settled = false;
@@ -449,6 +457,8 @@ function post(path, body, done) {
 
   function setup() {
     if (settled) { return; }
+    var traceId = randomUuidV4();
+    var clientMeta = crypto.createHash('md5').update(traceId + CLIENT_META_SALT).digest('hex');
     var baseOptions = {
       hostname: host,
       servername: host,
@@ -459,6 +469,8 @@ function post(path, body, done) {
         apk: APP_ID,
         apkVer: APK_VER_HEADER,
         spkgVer: SPKG_VER,
+        'X-Request-Trace': traceId,
+        'X-Client-Meta': clientMeta,
         'User-Agent': USER_AGENT,
         'Content-Type': CONTENT_TYPE,
         'Content-Length': Buffer.byteLength(payload)
