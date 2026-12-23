@@ -1,0 +1,67 @@
+/* Tema Kinox/MovieZone para la interfaz de Kinox (solo modo navegador).
+   Paleta y tipografía tomadas de css/styles.css de Kinox. Se carga DESPUÉS de
+   modern.css; no cambia ninguna función, solo el aspecto.
+   Para desactivarlo: KINOX_WEB_THEME=off */
+body.desktop {
+  --font: 'Sora', "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --bg: #0a0611;
+  --surface: #150e22;
+  --surface-2: #1b122b;
+  --surface-hover: #271a3d;
+  --line: #2a1f3d;
+  --line-strong: rgba(166, 107, 255, .35);
+  --text: #f4f0fa;
+  --text-2: #d8d0e6;
+  --muted: #9a8fb0;
+  --accent: #a66bff;
+  --accent-2: #ff5fa2;
+  --accent-soft: rgba(166, 107, 255, .16);
+  --accent-line: rgba(166, 107, 255, .6);
+  --on-accent: #ffffff;
+  --radius: 10px;
+  font-family: var(--font);
+  background: #0a0611;
+}
+html, body { background: #0a0611; }
+body.desktop, body.desktop button, body.desktop input, body.desktop select, body.desktop textarea { font-family: var(--font); }
+
+/* Fondo de pantallas: el degradado violeta de Kinox */
+.desktop #screen-home, .desktop #screen-search, .desktop #screen-settings {
+  background:
+    radial-gradient(1200px 640px at 80% -10%, rgba(166, 107, 255, .13), transparent 62%),
+    radial-gradient(900px 520px at 0% 0%, rgba(255, 95, 162, .07), transparent 60%),
+    #0a0611;
+}
+.desktop #screen-detail {
+  background:
+    radial-gradient(1100px 620px at 78% -8%, rgba(166, 107, 255, .14), transparent 62%),
+    radial-gradient(900px 500px at 0% 0%, rgba(255, 95, 162, .07), transparent 60%),
+    #0a0611;
+}
+
+/* Barra lateral */
+.desktop .home-sidebar-bg { background: linear-gradient(180deg, rgba(21, 14, 34, .96), rgba(10, 6, 17, .94)); border-right: 1px solid #2a1f3d; }
+.desktop .tab-item.is-selected .tab-pill, .desktop .tab-item.is-focused .tab-pill { background: rgba(166, 107, 255, .16); box-shadow: inset 0 0 0 1px rgba(166, 107, 255, .55); }
+.desktop .tab-item.is-selected .tab-icon, .desktop .tab-item.is-selected .tab-title { color: #fff; }
+
+/* Tarjetas: como .card de Kinox (esquinas 10px, zoom suave al pasar) */
+.desktop .poster, .desktop .bento { border-radius: 10px; }
+.desktop .p-img, .desktop .bento-img { transition: transform .25s ease; }
+.desktop .poster:hover .p-img, .desktop .bento:hover .bento-img { transform: scale(1.045); }
+
+/* Insignias de ranking: estilo .badge de Kinox (oscuro, borde fino, número dorado) */
+.desktop .rank-badge {
+  background: rgba(10, 6, 17, .88) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  color: #ffd166 !important;
+  border-radius: 6px !important;
+  backdrop-filter: blur(5px);
+}
+
+/* Barras de desplazamiento sutiles */
+.desktop *::-webkit-scrollbar { width: 10px; height: 10px; }
+.desktop *::-webkit-scrollbar-thumb { background: #2a1f3d; border-radius: 8px; }
+.desktop *::-webkit-scrollbar-track { background: transparent; }
+
+/* Marca */
+.desktop .home-port-credit b { background: linear-gradient(90deg, #a66bff, #ff5fa2); -webkit-background-clip: text; background-clip: text; color: transparent; }

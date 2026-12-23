@@ -1,0 +1,58 @@
+{
+  "name": "kinox",
+  "productName": "Kinox",
+  "version": "0.2.0",
+  "description": "Kinox - aplicación de escritorio",
+  "author": "Kinox",
+  "main": "desktop/main.cjs",
+  "type": "commonjs",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "hls.js": "1.7.4"
+  },
+  "upstream": {
+    "commit": "8c81b29550de72c4aa175f54f669597796bb73f4"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.2.1",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.kinox.app",
+    "productName": "Kinox",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "desktop/**",
+      "service/**",
+      "ui/**",
+      "licenses/**",
+      "node_modules/hls.js/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "desktop/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Kinox_${version}_Portable.${ext}"
+    }
+  }
+}
