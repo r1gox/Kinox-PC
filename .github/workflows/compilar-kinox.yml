@@ -10,7 +10,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -26,7 +26,7 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - name: Instalar dependencias del proyecto
+      - name: Instalar dependencias
         run: npm ci
 
       - name: Descargar FFmpeg, FFprobe y yt-dlp
@@ -35,28 +35,24 @@ jobs:
           New-Item -ItemType Directory -Force -Path "bin" | Out-Null
 
           $ffmpegZip = Join-Path $env:RUNNER_TEMP "ffmpeg-release-essentials.zip"
-          $ffmpegUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
-
-          Invoke-WebRequest -Uri $ffmpegUrl -OutFile $ffmpegZip
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $ffmpegZip
 
           $extractDir = Join-Path $env:RUNNER_TEMP "ffmpeg-extracted"
           Expand-Archive -Path $ffmpegZip -DestinationPath $extractDir -Force
 
-          $ffmpeg = Get-ChildItem -Path $extractDir -Filter "ffmpeg.exe" -Recurse | Select-Object -First 1
-          $ffprobe = Get-ChildItem -Path $extractDir -Filter "ffprobe.exe" -Recurse | Select-Object -First 1
+          $ffmpeg = Get-ChildItem $extractDir -Filter "ffmpeg.exe" -Recurse | Select-Object -First 1
+          $ffprobe = Get-ChildItem $extractDir -Filter "ffprobe.exe" -Recurse | Select-Object -First 1
 
           if (!$ffmpeg -or !$ffprobe) {
-            throw "No se encontraron ffmpeg.exe y ffprobe.exe."
+            throw "No se encontraron FFmpeg y FFprobe."
           }
 
           Copy-Item $ffmpeg.FullName "bin/ffmpeg.exe" -Force
           Copy-Item $ffprobe.FullName "bin/ffprobe.exe" -Force
 
-          Invoke-WebRequest `
-            -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" `
-            -OutFile "bin/yt-dlp.exe"
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "bin/yt-dlp.exe"
 
-          Get-ChildItem "bin" | Format-Table Name, Length
+          Get-ChildItem bin | Format-Table Name, Length
 
       - name: Preparar configuración de empaquetado
         shell: pwsh
@@ -65,6 +61,7 @@ jobs:
           const fs = require("fs");
           const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
 
+          p.version = "0.2.1";
           p.scripts = p.scripts || {};
           p.scripts.dist = "electron-builder --win portable nsis --x64";
 
@@ -97,10 +94,7 @@ jobs:
             shortcutName: "Kinox"
           };
 
-          fs.writeFileSync(
-            "package.json",
-            JSON.stringify(p, null, 2) + "\n"
-          );
+          fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
           '@ | Set-Content -Path "$env:RUNNER_TEMP\prepare-build.cjs" -Encoding UTF8
 
           node "$env:RUNNER_TEMP\prepare-build.cjs"
@@ -108,12 +102,38 @@ jobs:
       - name: Compilar Portable e instalador
         run: npx electron-builder --win portable nsis --x64 --publish never
 
-      - name: Publicar los EXE como artifacts
+      - name: Comprobar ejecutables
+        shell: pwsh
+        run: |
+          $files = @(
+            "dist/Kinox_0.2.1_Portable.exe",
+            "dist/Kinox_0.2.1_Setup.exe"
+          )
+
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) {
+              throw "No se encontró el archivo: $file"
+            }
+            Write-Host "Encontrado: $file"
+          }
+
+      - name: Publicar EXE en GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.2.1
+          name: Kinox 0.2.1
+          generate_release_notes: true
+          make_latest: true
+          files: |
+            dist/Kinox_0.2.1_Portable.exe
+            dist/Kinox_0.2.1_Setup.exe
+
+      - name: Guardar también como Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Kinox-Windows-x64
+          name: Kinox-Windows-x64-0.2.1
           path: |
-            dist/*Portable*.exe
-            dist/*Setup*.exe
+            dist/Kinox_0.2.1_Portable.exe
+            dist/Kinox_0.2.1_Setup.exe
           if-no-files-found: error
           retention-days: 30
